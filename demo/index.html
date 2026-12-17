@@ -782,6 +782,168 @@
       color: var(--muted);
     }
 
+    /* Voluntary Sponsor Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 5, 8, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeScale 0.22s ease both;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #121318;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.82);
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold-bright);
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    .qr-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .qr-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .qr-tab.active[data-pay="wechat"] {
+      background: rgba(7, 193, 96, 0.18);
+      color: #6ee7b7;
+    }
+
+    .qr-tab.active[data-pay="alipay"] {
+      background: rgba(22, 119, 255, 0.2);
+      color: #93c5fd;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      margin: 0 auto 16px;
+      max-width: 236px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .qr-fallback {
+      padding: 28px 16px;
+      border-radius: 12px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mute-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mute-check input {
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -810,6 +972,12 @@
           <span class="status-dot"></span>
           <span id="healthText">未检测服务</span>
         </div>
+        <a class="icon-btn" href="https://github.com/CodingLossy/facefusion-3.9-worker" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          <span>开源自部署</span>
+        </a>
         <button class="icon-btn" id="btnToggleConfig" type="button" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -929,6 +1097,38 @@
     </main>
   </div>
 
+  <!-- Voluntary Sponsor Modal (non-blocking, triggered on download) -->
+  <div class="modal-backdrop" id="sponsorModal" role="dialog" aria-modal="true" aria-labelledby="sponsorTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="btnCloseSponsor" type="button" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <span class="modal-badge" id="sponsorBadge">文件已开始下载</span>
+      <h3 class="modal-title" id="sponsorTitle">觉得好用？欢迎随意赞赏（1 元也是鼓励）</h3>
+      <p class="modal-desc">本站为开源免费前端，不提供公共算力与付费服务。您的自愿赞赏将用于支持作者持续维护开源代码，不赞赏同样可完整使用全部功能。</p>
+      <div class="qr-tabs" role="tablist">
+        <button class="qr-tab active" data-pay="wechat" type="button">微信赞赏</button>
+        <button class="qr-tab" data-pay="alipay" type="button">支付宝赞赏</button>
+      </div>
+      <div class="qr-frame" id="qrFrame">
+        <img id="sponsorQrImg" src="./sponsor-wechat.jpg" alt="微信赞赏收款码" />
+      </div>
+      <div class="qr-fallback" id="qrFallback" style="display: none;">
+        暂未加载到收款码图片，请稍后再试。
+      </div>
+      <div class="modal-footer">
+        <label class="mute-check">
+          <input type="checkbox" id="muteSponsorToday" />
+          <span>今天不再弹出</span>
+        </label>
+        <button class="btn btn-ghost" id="btnDismissSponsor" type="button" style="height: 34px; padding: 0 14px; font-size: 12.5px;">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const els = {
       configDrawer: document.getElementById("configDrawer"),
@@ -957,6 +1157,13 @@
       resultMeta: document.getElementById("resultMeta"),
       btnDownload: document.getElementById("btnDownload"),
       btnDownloadLabel: document.getElementById("btnDownloadLabel"),
+      sponsorModal: document.getElementById("sponsorModal"),
+      btnCloseSponsor: document.getElementById("btnCloseSponsor"),
+      btnDismissSponsor: document.getElementById("btnDismissSponsor"),
+      muteSponsorToday: document.getElementById("muteSponsorToday"),
+      qrFrame: document.getElementById("qrFrame"),
+      sponsorQrImg: document.getElementById("sponsorQrImg"),
+      qrFallback: document.getElementById("qrFallback"),
     };
 
     let mode = "video";
@@ -1346,6 +1553,60 @@
         els.btnRun.classList.remove("running");
         els.btnRun.textContent = "开始生成";
       }
+    });
+
+    // Voluntary sponsor modal (non-blocking)
+    const PAY_QR_MAP = {
+      wechat: { src: "./sponsor-wechat.jpg", alt: "微信赞赏收款码" },
+      alipay: { src: "./sponsor-alipay.jpg", alt: "支付宝赞赏收款码" },
+    };
+
+    document.querySelectorAll(".qr-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".qr-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const cfg = PAY_QR_MAP[tab.dataset.pay];
+        if (cfg) {
+          els.qrFrame.style.display = "block";
+          els.qrFallback.style.display = "none";
+          els.sponsorQrImg.src = cfg.src;
+          els.sponsorQrImg.alt = cfg.alt;
+        }
+      });
+    });
+
+    els.sponsorQrImg.addEventListener("error", () => {
+      els.qrFrame.style.display = "none";
+      els.qrFallback.style.display = "block";
+    });
+
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function openSponsorModal() {
+      if (localStorage.getItem("ff_sponsor_muted_date") === getTodayKey()) return;
+      els.muteSponsorToday.checked = false;
+      els.sponsorModal.classList.add("open");
+    }
+
+    function closeSponsorModal() {
+      if (els.muteSponsorToday.checked) {
+        localStorage.setItem("ff_sponsor_muted_date", getTodayKey());
+      }
+      els.sponsorModal.classList.remove("open");
+    }
+
+    els.btnDownload.addEventListener("click", () => {
+      setTimeout(openSponsorModal, 250);
+    });
+    els.btnCloseSponsor.addEventListener("click", closeSponsorModal);
+    els.btnDismissSponsor.addEventListener("click", closeSponsorModal);
+    els.sponsorModal.addEventListener("click", (e) => {
+      if (e.target === els.sponsorModal) closeSponsorModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && els.sponsorModal.classList.contains("open")) closeSponsorModal();
     });
 
     // Init
