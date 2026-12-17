@@ -3,154 +3,869 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FaceFusion 3.9.2 Serverless Demo（720p30 视频 / 图片换脸）</title>
+  <title>FaceFusion Studio · 3.9.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1117;
-      --panel: #171a22;
-      --panel-2: #1f2430;
-      --border: #2c3345;
-      --border-hover: #4f7cff;
-      --text: #e8ecf4;
-      --muted: #939db5;
-      --accent: #4f7cff;
-      --accent-hover: #3d69eb;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --radius: 12px;
+      --bg: #09090b;
+      --bg-elevated: #111216;
+      --surface: rgba(20, 21, 26, 0.82);
+      --surface-2: rgba(28, 30, 38, 0.72);
+      --surface-hover: rgba(38, 41, 52, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f4f6;
+      --text-soft: #b8bcc8;
+      --muted: #767b89;
+      --gold: #e4ba78;
+      --gold-bright: #f2d39c;
+      --gold-dim: rgba(228, 186, 120, 0.14);
+      --gold-border: rgba(228, 186, 120, 0.36);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+      --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px 48px; }
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-    h1 { margin: 0; font-size: 20px; font-weight: 600; }
-    .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
-    .config-grid { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 12px; align-items: end; }
-    @media (max-width: 780px) { .config-grid { grid-template-columns: 1fr; } }
-    label.field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], input[type="password"], input[type="url"], select {
-      width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none;
+
+    body {
+      position: relative;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(900px 520px at 14% -8%, rgba(228, 186, 120, 0.09), transparent 62%),
+        radial-gradient(760px 480px at 88% 4%, rgba(120, 145, 195, 0.07), transparent 64%),
+        linear-gradient(180deg, #0b0b0e 0%, #08080a 100%);
     }
-    input:focus, select:focus { border-color: var(--accent); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer;
+
+    /* Subtle film grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
-    .drop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 560px) { .drop-grid { grid-template-columns: 1fr; } }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 28px 56px;
+    }
+
+    @media (max-width: 760px) {
+      .shell { padding: 16px 16px 40px; }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .brand-title span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px rgba(118, 123, 137, 0.18);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-pill.online .status-dot {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+    }
+    .status-pill.online { border-color: rgba(52, 211, 153, 0.28); color: #bbf7d0; }
+
+    .status-pill.error .status-dot {
+      background: var(--err);
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+    }
+    .status-pill.error { border-color: rgba(248, 113, 113, 0.3); color: #fecaca; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.open {
+      color: var(--text);
+      border-color: var(--gold-border);
+      background: var(--surface-hover);
+    }
+
+    .icon-btn svg { width: 14px; height: 14px; opacity: 0.85; }
+
+    /* Collapsible Connection Drawer */
+    .config-drawer {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+      transform: translateY(-6px);
+      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, margin-bottom 0.28s ease, transform 0.28s ease;
+    }
+
+    .config-drawer.open {
+      max-height: 260px;
+      opacity: 1;
+      margin-bottom: 20px;
+      transform: translateY(0);
+    }
+
+    .config-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 820px) {
+      .config-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Main Asymmetric Stage (Left 5 : Right 7) */
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(360px, 5fr) minmax(420px, 7fr);
+      gap: 22px;
+      align-items: start;
+      animation: fadeUp 0.55s ease 0.06s both;
+    }
+
+    @media (max-width: 980px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Segmented Controls */
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn:hover { color: var(--text-soft); }
+
+    .seg-btn.active {
+      background: var(--surface-hover);
+      color: var(--text);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .source-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .source-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .source-btn.active {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    /* Viewfinder Dropzones */
+    .drop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .drop-grid { grid-template-columns: 1fr; }
+    }
+
     .dropzone {
-      background: var(--panel-2); border: 1.5px dashed var(--border); border-radius: 10px;
-      min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 14px; text-align: center; cursor: pointer; overflow: hidden;
+      position: relative;
+      aspect-ratio: 4 / 4.2;
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005)),
+        #0c0d11;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.22s ease, transform 0.22s ease, background 0.22s ease;
     }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--border-hover); background: #232a3a; }
+
+    /* Viewfinder corner ticks */
+    .dropzone::before,
+    .dropzone::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      border-color: rgba(255, 255, 255, 0.2);
+      border-style: solid;
+      transition: border-color 0.22s ease;
+      z-index: 2;
+    }
+    .dropzone::before { top: 10px; left: 10px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 3px; }
+    .dropzone::after { bottom: 10px; right: 10px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 3px; }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--gold-border);
+      background: rgba(228, 186, 120, 0.045);
+      transform: translateY(-1px);
+    }
+
+    .dropzone:hover::before,
+    .dropzone:hover::after,
+    .dropzone.dragover::before,
+    .dropzone.dragover::after {
+      border-color: var(--gold);
+    }
+
+    .dropzone.has-file {
+      padding: 0;
+      border-color: var(--border-strong);
+      background: #050507;
+    }
+
     .dropzone input[type="file"] { display: none; }
-    .drop-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-    .drop-hint { font-size: 12px; color: var(--muted); }
-    .preview-media { max-width: 100%; max-height: 165px; border-radius: 6px; margin-bottom: 8px; object-fit: contain; background: #000; }
-    .file-meta { font-size: 12px; color: var(--muted); word-break: break-all; }
-    .url-inputs { display: none; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-    .url-inputs.show { display: flex; }
-    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .btn {
-      background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 18px;
-      font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center;
-      justify-content: center; gap: 8px; text-decoration: none;
+
+    .drop-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      opacity: 0.85;
     }
-    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .drop-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      color: var(--text-soft);
+    }
+
+    .drop-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .drop-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      max-width: 180px;
+      line-height: 1.45;
+    }
+
+    .preview-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+
+    .file-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 12px 10px;
+      background: linear-gradient(180deg, transparent, rgba(5, 5, 7, 0.88) 72%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .file-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--gold-bright);
+      flex-shrink: 0;
+    }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    select {
+      width: 100%;
+      height: 40px;
+      background: rgba(9, 10, 14, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 13.5px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input[type="url"], input[type="password"] {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold-border);
+      box-shadow: 0 0 0 3px rgba(228, 186, 120, 0.1);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+
+    .url-inputs {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .url-inputs.show { display: flex; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      position: relative;
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      overflow: hidden;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.985); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); background: #232a3a; }
-    .btn-success { background: #16a34a; }
-    .btn-success:hover:not(:disabled) { background: #15803d; }
-    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .status-line { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 20px; word-break: break-word; }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 160px;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: #15120c;
+      box-shadow: 0 10px 26px -10px rgba(228, 186, 120, 0.55);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 14px 32px -10px rgba(228, 186, 120, 0.72);
+      filter: brightness(1.03);
+    }
+
+    .btn-primary.running::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 1.6s infinite;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-download {
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      color: #a7f3d0;
+      height: 38px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+
+    .btn-download:hover {
+      background: rgba(52, 211, 153, 0.22);
+      color: #ecfdf5;
+    }
+
+    /* Status feedback */
+    .status-line {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: break-word;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .status-line.ok { color: var(--ok); }
     .status-line.err { color: var(--err); }
-    .result-box {
-      background: #0b0d12; border: 1px solid var(--border); border-radius: 10px; min-height: 300px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; margin-bottom: 14px;
+
+    /* Right Screening Stage */
+    .screening-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
     }
-    .result-box video, .result-box img { max-width: 100%; max-height: 440px; border-radius: 8px; background: #000; }
-    .empty-tip { color: var(--muted); font-size: 13px; text-align: center; }
-    .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
-    .mode-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .sub-toggle { display: flex; gap: 6px; }
-    .sub-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
-    .sub-btn.active { border-color: var(--accent); color: #fff; background: rgba(79, 124, 255, 0.16); }
+
+    .screening-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screening-title h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .meta-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-chip.ready {
+      color: var(--gold-bright);
+      border-color: var(--gold-border);
+      background: var(--gold-dim);
+    }
+
+    .viewport {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(480px 260px at 50% 48%, rgba(228, 186, 120, 0.045), transparent 70%),
+        #060608;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    /* Subtle grid lines inside empty viewport */
+    .viewport.empty::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+      pointer-events: none;
+    }
+
+    .viewport video,
+    .viewport img {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      max-height: 480px;
+      border-radius: 10px;
+      background: #000;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      animation: fadeScale 0.35s ease both;
+    }
+
+    .empty-state {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 300px;
+    }
+
+    .empty-ring {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.02);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .empty-state span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Processing overlay inside viewport */
+    .processing-state {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .pulse-ring {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-border);
+      border-top-color: var(--gold-bright);
+      animation: spin 1.15s linear infinite;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .processing-note {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .screening-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>FaceFusion 3.9.2 Serverless 换脸 Demo</h1>
-        <div class="subtitle">拖拽上传二进制流 / URL 输入 · 不落服务端存储 · 可选输出格式 · 前端预览并保存</div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">FaceFusion <span>Studio</span></h1>
+        <span class="brand-tag">3.9.2 · Serverless GPU</span>
       </div>
-      <span class="badge" id="healthBadge">未检测服务</span>
+      <div class="topbar-right">
+        <div class="status-pill" id="healthBadge">
+          <span class="status-dot"></span>
+          <span id="healthText">未检测服务</span>
+        </div>
+        <button class="icon-btn" id="btnToggleConfig" type="button" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>服务配置</span>
+        </button>
+      </div>
     </header>
 
-    <section class="card">
-      <div class="config-grid">
-        <div>
-          <label class="field-label" for="apiBase">服务地址（不含末尾斜杠）</label>
-          <input id="apiBase" type="url" placeholder="https://your-service-endpoint" />
+    <section class="config-drawer" id="configDrawer">
+      <div class="config-card">
+        <div class="config-grid">
+          <div>
+            <label class="field-label" for="apiBase">服务地址（不含末尾斜杠）</label>
+            <input id="apiBase" type="url" placeholder="https://your-service-endpoint" />
+          </div>
+          <div>
+            <label class="field-label" for="apiToken">X-Internal-Token（未配置可留空）</label>
+            <input id="apiToken" type="password" placeholder="INTERNAL_API_TOKEN" />
+          </div>
+          <button class="btn btn-ghost" id="btnHealth" type="button" style="height: 40px;">测试连通</button>
         </div>
-        <div>
-          <label class="field-label" for="apiToken">X-Internal-Token（未配置可留空）</label>
-          <input id="apiToken" type="password" placeholder="INTERNAL_API_TOKEN" />
-        </div>
-        <button class="btn btn-secondary" id="btnHealth" type="button">测试连通</button>
       </div>
     </section>
 
-    <div class="workspace">
-      <section class="card">
-        <div class="mode-row">
-          <div class="tabs">
-            <button class="tab-btn active" data-mode="video" type="button">视频换脸（720p30）</button>
-            <button class="tab-btn" data-mode="image" type="button">图片换脸</button>
+    <main class="stage">
+      <!-- Left: Controls -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="segmented" role="tablist">
+            <button class="seg-btn active" data-mode="video" type="button">视频换脸 720p</button>
+            <button class="seg-btn" data-mode="image" type="button">图片换脸</button>
           </div>
-          <div class="sub-toggle">
-            <button class="sub-btn active" data-source="upload" type="button">拖拽 / 选择文件</button>
-            <button class="sub-btn" data-source="url" type="button">公网 URL</button>
+          <div class="source-switch">
+            <button class="source-btn active" data-source="upload" type="button">本地文件</button>
+            <button class="source-btn" data-source="url" type="button">公网 URL</button>
           </div>
         </div>
 
         <div class="drop-grid" id="uploadArea">
           <div class="dropzone" id="faceZone">
             <input type="file" id="faceInput" accept="image/*" />
-            <div class="drop-title">1. 上传人脸图片</div>
-            <div class="drop-hint">点击或拖拽图片到此（任意常见格式）</div>
           </div>
-
           <div class="dropzone" id="targetZone">
             <input type="file" id="targetInput" accept="video/*" />
-            <div class="drop-title">2. 上传目标视频</div>
-            <div class="drop-hint">点击或拖拽视频到此（任意格式，自动标准化 720p30）</div>
           </div>
         </div>
 
         <div class="url-inputs" id="urlArea">
           <div>
-            <label class="field-label" for="faceUrlInput">1. 人脸图片 URL</label>
+            <label class="field-label" for="faceUrlInput">01 · 人脸图片 URL</label>
             <input id="faceUrlInput" type="url" placeholder="https://example.com/face.jpg" />
           </div>
           <div>
-            <label class="field-label" for="targetUrlInput" id="targetUrlLabel">2. 目标视频 URL</label>
+            <label class="field-label" for="targetUrlInput" id="targetUrlLabel">02 · 目标视频 URL</label>
             <input id="targetUrlInput" type="url" placeholder="https://example.com/source.mp4" />
           </div>
         </div>
@@ -158,53 +873,71 @@
         <div class="options-grid">
           <div>
             <label class="field-label" for="outputFormat">输出格式</label>
-            <select id="outputFormat">
-              <option value="mp4" selected>MP4 (H.264，推荐)</option>
-              <option value="mov">MOV (H.264 无损转封装)</option>
-              <option value="mkv">MKV (H.264 无损转封装)</option>
-              <option value="webm">WebM (VP9)</option>
-            </select>
+            <select id="outputFormat"></select>
           </div>
           <div id="orientationWrap">
-            <label class="field-label" for="orientationSelect">输出画幅方向</label>
+            <label class="field-label" for="orientationSelect">画幅方向</label>
             <select id="orientationSelect">
-              <option value="auto" selected>自动跟随原视频（横 1280x720 / 竖 720x1280）</option>
-              <option value="landscape">强制横屏（1280x720）</option>
-              <option value="portrait">强制竖屏（720x1280）</option>
+              <option value="auto" selected>自动跟随原视频（720p）</option>
+              <option value="landscape">强制横屏 1280×720</option>
+              <option value="portrait">强制竖屏 720×1280</option>
             </select>
           </div>
         </div>
 
         <div class="actions">
-          <button class="btn" id="btnRun" type="button">开始换脸</button>
-          <button class="btn btn-secondary" id="btnClear" type="button">清空重选</button>
+          <button class="btn btn-primary" id="btnRun" type="button">开始生成</button>
+          <button class="btn btn-ghost" id="btnClear" type="button">重置</button>
         </div>
+
         <div class="status-line" id="statusLine"></div>
       </section>
 
-      <section class="card">
-        <div class="mode-row">
-          <strong style="font-size: 15px;">成片预览（浏览器内存二进制流）</strong>
-          <span class="badge" id="resultMeta">等待生成</span>
+      <!-- Right: Screening Stage -->
+      <section class="panel screening-panel">
+        <div class="panel-head">
+          <div class="screening-title">
+            <h2>成片放映台</h2>
+          </div>
+          <span class="meta-chip" id="resultMeta">READY</span>
         </div>
 
-        <div class="result-box" id="resultBox">
-          <div class="empty-tip">生成完成后在此直接预览，不会保存到服务器磁盘。</div>
+        <div class="viewport empty" id="resultBox">
+          <div class="empty-state">
+            <div class="empty-ring">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </div>
+            <p>等待素材输入</p>
+            <span>成片通过二进制流直出到浏览器内存，服务端不留存任何文件</span>
+          </div>
         </div>
 
-        <div class="actions">
-          <a class="btn btn-success" id="btnDownload" style="display: none;" download="output.mp4">保存下载到本地</a>
+        <div class="screening-footer">
+          <span class="footer-hint">视频默认轻量高速推理 · 图片默认 256 高清融合</span>
+          <a class="btn btn-download" id="btnDownload" style="display: none;" download="output.mp4">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="btnDownloadLabel">保存下载</span>
+          </a>
         </div>
       </section>
-    </div>
+    </main>
   </div>
 
   <script>
     const els = {
+      configDrawer: document.getElementById("configDrawer"),
+      btnToggleConfig: document.getElementById("btnToggleConfig"),
       apiBase: document.getElementById("apiBase"),
       apiToken: document.getElementById("apiToken"),
       btnHealth: document.getElementById("btnHealth"),
       healthBadge: document.getElementById("healthBadge"),
+      healthText: document.getElementById("healthText"),
       uploadArea: document.getElementById("uploadArea"),
       urlArea: document.getElementById("urlArea"),
       faceZone: document.getElementById("faceZone"),
@@ -223,6 +956,7 @@
       resultBox: document.getElementById("resultBox"),
       resultMeta: document.getElementById("resultMeta"),
       btnDownload: document.getElementById("btnDownload"),
+      btnDownloadLabel: document.getElementById("btnDownloadLabel"),
     };
 
     let mode = "video";
@@ -234,10 +968,23 @@
     let resultBlobUrl = null;
     let timerId = null;
 
+    // Restore persisted config (keep original keys for seamless upgrade)
     els.apiBase.value = localStorage.getItem("ff_demo_base") || "";
     els.apiToken.value = localStorage.getItem("ff_demo_token") || "";
     els.apiBase.addEventListener("input", () => localStorage.setItem("ff_demo_base", els.apiBase.value.trim()));
     els.apiToken.addEventListener("input", () => localStorage.setItem("ff_demo_token", els.apiToken.value.trim()));
+
+    function setDrawerOpen(open) {
+      els.configDrawer.classList.toggle("open", open);
+      els.btnToggleConfig.classList.toggle("open", open);
+      els.btnToggleConfig.setAttribute("aria-expanded", String(open));
+    }
+
+    // Auto-open config drawer only if service endpoint is not set yet
+    setDrawerOpen(!els.apiBase.value.trim());
+    els.btnToggleConfig.addEventListener("click", () => {
+      setDrawerOpen(!els.configDrawer.classList.contains("open"));
+    });
 
     function setStatus(text, type = "") {
       els.statusLine.textContent = text;
@@ -250,24 +997,36 @@
       return (bytes / (1024 * 1024)).toFixed(2) + " MB";
     }
 
+    function formatElapsed(ms) {
+      const totalSec = ms / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(1).padStart(4, "0");
+      return `${String(mins).padStart(2, "0")}:${secs}`;
+    }
+
     function getBaseUrl() {
       return els.apiBase.value.trim().replace(/\/+$/, "");
     }
 
-    function resetZone(zone, inputEl, title, hint) {
+    const FACE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path></svg>`;
+    const VIDEO_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"></rect><polygon points="22 7 17 12 22 17 22 7"></polygon></svg>`;
+    const IMAGE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
+
+    function resetZone(zone, inputEl, indexText, svgHtml, title, hint) {
+      zone.classList.remove("has-file");
       zone.innerHTML = "";
       zone.appendChild(inputEl);
-      const t = document.createElement("div");
-      t.className = "drop-title";
-      t.textContent = title;
-      const h = document.createElement("div");
-      h.className = "drop-hint";
-      h.textContent = hint;
-      zone.appendChild(t);
-      zone.appendChild(h);
+      zone.insertAdjacentHTML(
+        "beforeend",
+        `<div class="drop-index">${indexText}</div>
+         <div class="drop-icon">${svgHtml}</div>
+         <div class="drop-title">${title}</div>
+         <div class="drop-hint">${hint}</div>`
+      );
     }
 
     function renderFilePreview(zone, inputEl, file, isVideo) {
+      zone.classList.add("has-file");
       zone.innerHTML = "";
       zone.appendChild(inputEl);
       const url = URL.createObjectURL(file);
@@ -294,10 +1053,17 @@
         img.className = "preview-media";
         zone.appendChild(img);
       }
-      const meta = document.createElement("div");
+      const overlay = document.createElement("div");
+      overlay.className = "file-overlay";
+      const meta = document.createElement("span");
       meta.className = "file-meta";
-      meta.textContent = `${file.name} (${formatBytes(file.size)})`;
-      zone.appendChild(meta);
+      meta.textContent = file.name;
+      const sz = document.createElement("span");
+      sz.className = "file-size";
+      sz.textContent = formatBytes(file.size);
+      overlay.appendChild(meta);
+      overlay.appendChild(sz);
+      zone.appendChild(overlay);
     }
 
     function bindDropzone(zone, inputEl, onFile) {
@@ -314,29 +1080,38 @@
       });
     }
 
-    bindDropzone(els.faceZone, els.faceInput, (file) => {
-      faceFile = file;
-      renderFilePreview(els.faceZone, els.faceInput, file, false);
-    });
+    function initZones() {
+      resetZone(els.faceZone, els.faceInput, "01 · SOURCE", FACE_SVG, "人脸参考图", "点击或拖拽图片，支持常见格式");
+      resetTargetZone();
+    }
 
-    bindDropzone(els.targetZone, els.targetInput, (file) => {
-      targetFile = file;
-      renderFilePreview(els.targetZone, els.targetInput, file, mode === "video");
-    });
+    function resetTargetZone() {
+      if (mode === "video") {
+        els.targetInput.accept = "video/*";
+        els.targetUrlLabel.textContent = "02 · 目标视频 URL";
+        els.targetUrlInput.placeholder = "https://example.com/source.mp4";
+        resetZone(els.targetZone, els.targetInput, "02 · TARGET", VIDEO_SVG, "目标视频", "任意格式，自动标准化 720p30");
+      } else {
+        els.targetInput.accept = "image/*";
+        els.targetUrlLabel.textContent = "02 · 目标图片 URL";
+        els.targetUrlInput.placeholder = "https://example.com/target.jpg";
+        resetZone(els.targetZone, els.targetInput, "02 · TARGET", IMAGE_SVG, "目标图片", "点击或拖拽图片，高清 256 融合");
+      }
+    }
 
     function syncFormatOptions() {
       els.outputFormat.innerHTML = "";
       const opts = mode === "video"
         ? [
-            ["mp4", "MP4 (H.264，推荐)"],
-            ["mov", "MOV (H.264 无损转封装)"],
-            ["mkv", "MKV (H.264 无损转封装)"],
-            ["webm", "WebM (VP9)"],
+            ["mp4", "MP4 · H.264 推荐"],
+            ["mov", "MOV · 无损封装"],
+            ["mkv", "MKV · 无损封装"],
+            ["webm", "WebM · VP9"],
           ]
         : [
-            ["jpg", "JPG (高画质，推荐)"],
-            ["png", "PNG (无损)"],
-            ["webp", "WebP (体积更小)"],
+            ["jpg", "JPG · 高画质推荐"],
+            ["png", "PNG · 无损"],
+            ["webp", "WebP · 轻量"],
           ];
       for (const [val, label] of opts) {
         const o = document.createElement("option");
@@ -347,31 +1122,31 @@
       els.orientationWrap.style.display = mode === "video" ? "block" : "none";
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    bindDropzone(els.faceZone, els.faceInput, (file) => {
+      faceFile = file;
+      renderFilePreview(els.faceZone, els.faceInput, file, false);
+    });
+
+    bindDropzone(els.targetZone, els.targetInput, (file) => {
+      targetFile = file;
+      renderFilePreview(els.targetZone, els.targetInput, file, mode === "video");
+    });
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         mode = btn.dataset.mode;
         targetFile = null;
         els.targetInput.value = "";
         syncFormatOptions();
-        if (mode === "video") {
-          els.targetInput.accept = "video/*";
-          els.targetUrlLabel.textContent = "2. 目标视频 URL";
-          els.targetUrlInput.placeholder = "https://example.com/source.mp4";
-          resetZone(els.targetZone, els.targetInput, "2. 上传目标视频", "点击或拖拽视频到此（任意格式，自动标准化 720p30）");
-        } else {
-          els.targetInput.accept = "image/*";
-          els.targetUrlLabel.textContent = "2. 目标图片 URL";
-          els.targetUrlInput.placeholder = "https://example.com/target.jpg";
-          resetZone(els.targetZone, els.targetInput, "2. 上传目标图片", "点击或拖拽图片到此（任意常见格式）");
-        }
+        resetTargetZone();
       });
     });
 
-    document.querySelectorAll(".sub-btn").forEach((btn) => {
+    document.querySelectorAll(".source-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".sub-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".source-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         sourceType = btn.dataset.source;
         els.uploadArea.style.display = sourceType === "upload" ? "grid" : "none";
@@ -386,45 +1161,92 @@
       els.targetInput.value = "";
       els.faceUrlInput.value = "";
       els.targetUrlInput.value = "";
-      resetZone(els.faceZone, els.faceInput, "1. 上传人脸图片", "点击或拖拽图片到此（任意常见格式）");
-      resetZone(
-        els.targetZone,
-        els.targetInput,
-        mode === "video" ? "2. 上传目标视频" : "2. 上传目标图片",
-        mode === "video" ? "点击或拖拽视频到此（任意格式，自动标准化 720p30）" : "点击或拖拽图片到此（任意常见格式）"
-      );
+      initZones();
       setStatus("");
     });
 
-    els.btnHealth.addEventListener("click", async () => {
+    async function checkHealth(silent = false) {
       const base = getBaseUrl();
-      if (!base) { setStatus("请先填写服务地址", "err"); return; }
-      els.healthBadge.textContent = "检测中...";
+      if (!base) {
+        if (!silent) {
+          setDrawerOpen(true);
+          setStatus("请先填写服务地址", "err");
+        }
+        return;
+      }
+      els.healthBadge.className = "status-pill";
+      els.healthText.textContent = "检测中...";
       try {
         const resp = await fetch(`${base}/health`);
         if (resp.ok) {
           const info = await resp.json().catch(() => ({}));
-          els.healthBadge.textContent = info.facefusion ? `在线 (${info.facefusion})` : "服务在线";
-          els.healthBadge.style.color = "#22c55e";
-          setStatus(`服务连通正常：${JSON.stringify(info)}`, "ok");
+          els.healthBadge.className = "status-pill online";
+          els.healthText.textContent = info.facefusion ? `在线 · ${info.facefusion}` : "服务在线";
+          if (!silent) {
+            const detail = info.video_swapper
+              ? `视频 ${info.video_swapper} / 图片 ${info.image_swapper}`
+              : JSON.stringify(info);
+            setStatus(`服务连通正常（${detail}）`, "ok");
+            setDrawerOpen(false);
+          }
         } else {
-          els.healthBadge.textContent = `异常 HTTP ${resp.status}`;
-          els.healthBadge.style.color = "#ef4444";
-          setStatus(`探活失败：HTTP ${resp.status}`, "err");
+          els.healthBadge.className = "status-pill error";
+          els.healthText.textContent = `HTTP ${resp.status}`;
+          if (!silent) setStatus(`探活失败：HTTP ${resp.status}`, "err");
         }
       } catch (err) {
-        els.healthBadge.textContent = "无法连接";
-        els.healthBadge.style.color = "#ef4444";
-        setStatus("连接失败（请确认服务地址正确，且服务端已配置 ENABLE_CORS=1）：" + err.message, "err");
+        els.healthBadge.className = "status-pill error";
+        els.healthText.textContent = "无法连接";
+        if (!silent) setStatus("连接失败（请确认服务地址正确且服务端已配置 ENABLE_CORS=1）：" + err.message, "err");
       }
-    });
+    }
+
+    els.btnHealth.addEventListener("click", () => checkHealth(false));
+
+    function showProcessing(startedAt) {
+      els.resultBox.classList.remove("empty");
+      els.resultBox.innerHTML = `
+        <div class="processing-state">
+          <div class="pulse-ring"></div>
+          <div class="timer-display" id="liveTimer">00:00.0</div>
+          <div class="processing-note">GPU 推理中，请勿关闭页面</div>
+        </div>
+      `;
+      els.resultMeta.className = "meta-chip";
+      els.resultMeta.textContent = "PROCESSING";
+      const timerEl = document.getElementById("liveTimer");
+      timerId = setInterval(() => {
+        const elapsedText = formatElapsed(Date.now() - startedAt);
+        if (timerEl) timerEl.textContent = elapsedText;
+        setStatus(`正在上传并执行 GPU 换脸推理... ${elapsedText}`);
+      }, 100);
+    }
+
+    function showEmptyViewport() {
+      els.resultBox.classList.add("empty");
+      els.resultBox.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-ring">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+          <p>等待素材输入</p>
+          <span>成片通过二进制流直出到浏览器内存，服务端不留存任何文件</span>
+        </div>
+      `;
+    }
 
     els.btnRun.addEventListener("click", async () => {
       const base = getBaseUrl();
       const token = els.apiToken.value.trim();
       const fmt = els.outputFormat.value;
       const orientation = els.orientationSelect.value;
-      if (!base) { setStatus("请先填写服务地址", "err"); return; }
+      if (!base) {
+        setDrawerOpen(true);
+        setStatus("请先填写服务地址", "err");
+        return;
+      }
 
       let endpoint = "";
       const headers = {};
@@ -432,7 +1254,10 @@
       let body = null;
 
       if (sourceType === "upload") {
-        if (!faceFile || !targetFile) { setStatus("请先选择或拖入人脸图片与目标文件", "err"); return; }
+        if (!faceFile || !targetFile) {
+          setStatus("请先选择或拖入人脸图片与目标文件", "err");
+          return;
+        }
         const fd = new FormData();
         fd.append("face", faceFile);
         fd.append("output_format", fmt);
@@ -448,7 +1273,10 @@
       } else {
         const faceUrl = els.faceUrlInput.value.trim();
         const targetUrl = els.targetUrlInput.value.trim();
-        if (!faceUrl || !targetUrl) { setStatus("请先填写人脸图片 URL 与目标文件 URL", "err"); return; }
+        if (!faceUrl || !targetUrl) {
+          setStatus("请先填写人脸图片 URL 与目标文件 URL", "err");
+          return;
+        }
         headers["Content-Type"] = "application/json";
         if (mode === "video") {
           endpoint = `${base}/internal/swap-url`;
@@ -460,13 +1288,12 @@
       }
 
       els.btnRun.disabled = true;
+      els.btnRun.classList.add("running");
+      els.btnRun.textContent = "生成中...";
       els.btnDownload.style.display = "none";
+
       const startedAt = Date.now();
-      setStatus("正在上传并执行 GPU 换脸推理... 已耗时 0s");
-      timerId = setInterval(() => {
-        const sec = ((Date.now() - startedAt) / 1000).toFixed(0);
-        setStatus(`正在上传并执行 GPU 换脸推理... 已耗时 ${sec}s`);
-      }, 500);
+      showProcessing(startedAt);
 
       try {
         const resp = await fetch(endpoint, { method: "POST", headers, body });
@@ -474,6 +1301,9 @@
         const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
         if (!resp.ok) {
           const errText = await resp.text();
+          showEmptyViewport();
+          els.resultMeta.className = "meta-chip";
+          els.resultMeta.textContent = `FAILED · ${elapsed}s`;
           setStatus(`处理失败（HTTP ${resp.status}，耗时 ${elapsed}s）：${errText}`, "err");
           return;
         }
@@ -482,6 +1312,7 @@
         if (resultBlobUrl) URL.revokeObjectURL(resultBlobUrl);
         resultBlobUrl = URL.createObjectURL(blob);
 
+        els.resultBox.classList.remove("empty");
         els.resultBox.innerHTML = "";
         if (mode === "video") {
           const video = document.createElement("video");
@@ -499,17 +1330,30 @@
         const ts = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
         els.btnDownload.href = resultBlobUrl;
         els.btnDownload.download = `facefusion_${mode}_${ts}.${fmt}`;
-        els.btnDownload.textContent = `保存下载 ${fmt.toUpperCase()} 文件`;
+        els.btnDownloadLabel.textContent = `保存 ${fmt.toUpperCase()}（${formatBytes(blob.size)}）`;
         els.btnDownload.style.display = "inline-flex";
-        els.resultMeta.textContent = `${fmt.toUpperCase()} · ${formatBytes(blob.size)} · 耗时 ${elapsed}s`;
-        setStatus(`生成成功！大小 ${formatBytes(blob.size)}，总耗时 ${elapsed}s`, "ok");
+        els.resultMeta.className = "meta-chip ready";
+        els.resultMeta.textContent = `${fmt.toUpperCase()} · ${formatBytes(blob.size)} · ${elapsed}s`;
+        setStatus(`生成完成，文件大小 ${formatBytes(blob.size)}，总耗时 ${elapsed}s`, "ok");
       } catch (err) {
         clearInterval(timerId);
+        showEmptyViewport();
+        els.resultMeta.className = "meta-chip";
+        els.resultMeta.textContent = "ERROR";
         setStatus("请求异常（如跨域被拦截请在服务端设置 ENABLE_CORS=1）：" + err.message, "err");
       } finally {
         els.btnRun.disabled = false;
+        els.btnRun.classList.remove("running");
+        els.btnRun.textContent = "开始生成";
       }
     });
+
+    // Init
+    syncFormatOptions();
+    initZones();
+    if (els.apiBase.value.trim()) {
+      checkHealth(true);
+    }
   </script>
 </body>
 </html>

@@ -64,6 +64,21 @@ RUN cd /app/facefusion \
     && rm -rf /tmp/dummy.jpg /tmp/dummy_out.jpg /tmp/ff_init_jobs \
     && chown -R 10001:10001 /app/facefusion/.assets
 
+# 追加预下载轻量视频换脸模型（走国内 hf-mirror.com 满速拉取，复用上方缓存层）
+ARG MODEL_MIRROR=https://hf-mirror.com/facefusion/models-3.0.0/resolve/main
+RUN set -eux \
+    && mkdir -p /app/facefusion/.assets/models \
+    && cd /app/facefusion/.assets/models \
+    && curl -fL --retry 3 "${MODEL_MIRROR}/2dfan4.onnx" -o 2dfan4.onnx && printf 'a948738e' > 2dfan4.hash \
+    && curl -fL --retry 3 "${MODEL_MIRROR}/arcface_w600k_r50.onnx" -o arcface_w600k_r50.onnx && printf '1f5fefb8' > arcface_w600k_r50.hash \
+    && curl -fL --retry 3 "${MODEL_MIRROR}/inswapper_128_fp16.onnx" -o inswapper_128_fp16.onnx && printf '32500ff1' > inswapper_128_fp16.hash \
+    && ls -lh /app/facefusion/.assets/models \
+    && chown -R 10001:10001 /app/facefusion/.assets
+
+ENV FACE_LANDMARKER_MODEL=2dfan4 \
+    VIDEO_SWAPPER_MODEL=inswapper_128_fp16 \
+    IMAGE_SWAPPER_MODEL=alphaface_256
+
 COPY app.py /app/app.py
 USER 10001:10001
 EXPOSE 9000

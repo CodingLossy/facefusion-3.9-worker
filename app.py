@@ -44,8 +44,9 @@ DEBUG_ERRORS = os.getenv("DEBUG_ERRORS", "0") == "1"
 
 # 模型配置（需与 Dockerfile 预下载模型一致）
 FACE_DETECTOR_MODEL = os.getenv("FACE_DETECTOR_MODEL", "yolo_face")
-FACE_LANDMARKER_MODEL = os.getenv("FACE_LANDMARKER_MODEL", "hrffa")
-FACE_SWAPPER_MODEL = os.getenv("FACE_SWAPPER_MODEL", "alphaface_256")
+FACE_LANDMARKER_MODEL = os.getenv("FACE_LANDMARKER_MODEL", "2dfan4")
+VIDEO_SWAPPER_MODEL = os.getenv("VIDEO_SWAPPER_MODEL", "inswapper_128_fp16")
+IMAGE_SWAPPER_MODEL = os.getenv("IMAGE_SWAPPER_MODEL", "alphaface_256")
 
 # 默认 0 表示不限制输入大小、时长、分辨率与超时
 MAX_IMAGE_BYTES = int(os.getenv("MAX_IMAGE_BYTES", "0"))
@@ -300,7 +301,7 @@ def convert_image_format(src_jpg: str, dst_path: str, fmt: str):
     run_process(cmd, timeout=30)
 
 
-def _common_ff_args(work_dir: str, source_path: str, target_path: str, output_path: str):
+def _common_ff_args(work_dir: str, source_path: str, target_path: str, output_path: str, swapper_model: str):
     return [
         PYTHON_BIN, "/app/facefusion/facefusion.py", "headless-run",
         "--source-paths", source_path,
@@ -317,7 +318,7 @@ def _common_ff_args(work_dir: str, source_path: str, target_path: str, output_pa
         "--face-selector-order", "large-small",
         "--face-mask-types", "box", "occlusion",
         "--face-mask-blur", "0.4",
-        "--face-swapper-model", FACE_SWAPPER_MODEL,
+        "--face-swapper-model", swapper_model,
         "--execution-providers", "cuda",
         "--execution-thread-count", "4",
         "--video-memory-strategy", "tolerant",
@@ -340,10 +341,9 @@ def _run_video_pipeline(work_dir: str, raw_face: str, raw_video: str, output_for
     expected = resolve_expected_size(w, h, orientation)
     normalize_video(raw_video, norm_video, *expected)
 
-    ff_cmd = _common_ff_args(work_dir, norm_face, norm_video, out_mp4) + [
-        "--temp-frame-format", "jpg",
+    ff_cmd = _common_ff_args(work_dir, norm_face, norm_video, out_mp4, VIDEO_SWAPPER_MODEL) + [
+        "--temp-frame-format", "jpeg",
         "--output-video-encoder", ENCODER,
-        "--output-video-resolution", f"{expected[0]}x{expected[1]}",
         "--output-video-fps", "30",
         "--output-video-preset", "veryfast",
         "--output-video-quality", "65",
@@ -380,7 +380,7 @@ def _run_image_pipeline(work_dir: str, raw_face: str, raw_target: str, output_fo
     normalize_image(raw_face, norm_face)
     normalize_image(raw_target, norm_target)
 
-    ff_cmd = _common_ff_args(work_dir, norm_face, norm_target, out_jpg) + [
+    ff_cmd = _common_ff_args(work_dir, norm_face, norm_target, out_jpg, IMAGE_SWAPPER_MODEL) + [
         "--output-image-quality", "90",
     ]
     run_process(ff_cmd, timeout=PROCESS_TIMEOUT_SEC, cwd=FF_ROOT, env={**os.environ, "TMPDIR": temp_ff_dir})
@@ -514,6 +514,7 @@ def health():
     return {
         "status": "ok",
         "facefusion": "3.9.2",
-        "swapper": FACE_SWAPPER_MODEL,
+        "video_swapper": VIDEO_SWAPPER_MODEL,
+        "image_swapper": IMAGE_SWAPPER_MODEL,
         "landmarker": FACE_LANDMARKER_MODEL,
     }
