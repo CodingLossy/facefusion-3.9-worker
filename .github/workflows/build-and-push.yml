@@ -1,0 +1,56 @@
+name: Build and Push FaceFusion 3.9.2 GPU Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "镜像标签（例如 3.9.2-720p30-v1，勿覆盖 FC 正在使用的旧标签）"
+        required: true
+        default: "3.9.2-720p30-v1"
+      face_swapper_model:
+        description: "换脸模型（alphaface_256 / hyperswap_1a_256 / inswapper_128_fp16）"
+        required: true
+        default: "alphaface_256"
+      face_landmarker_model:
+        description: "人脸关键点模型（hrffa / 2dfan4）"
+        required: true
+        default: "hrffa"
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space on runner for CUDA image build
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          docker system prune -af || true
+          df -h
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Container Registry (ACR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push linux/amd64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ secrets.ACR_IMAGE_REPO }}:${{ inputs.image_tag }}
+          build-args: |
+            FF_VERSION=3.9.2
+            FACE_SWAPPER_MODEL=${{ inputs.face_swapper_model }}
+            FACE_LANDMARKER_MODEL=${{ inputs.face_landmarker_model }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
