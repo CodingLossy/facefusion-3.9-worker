@@ -13,8 +13,8 @@
 ## 一、GitHub Actions 流水线使用步骤（3 步出镜像）
 
 ### 第 1 步：推送本仓库到 GitHub
-```cmd
-cd D:\yxb\.gemini\antigravity\facefusion-3.9-worker
+```bash
+cd facefusion-3.9-worker
 git init
 git branch -M main
 git config user.name "<你的GitHub用户名>"

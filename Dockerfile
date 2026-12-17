@@ -2,7 +2,7 @@ ARG BASE_IMAGE=nvcr.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
 FROM ${BASE_IMAGE}
 
 ARG FF_VERSION=3.9.2
-ARG FACE_DETECTOR_MODEL=yoloface
+ARG FACE_DETECTOR_MODEL=yolo_face
 ARG FACE_LANDMARKER_MODEL=hrffa
 ARG FACE_SWAPPER_MODEL=alphaface_256
 
@@ -50,8 +50,14 @@ RUN cd /app/facefusion \
          --face-detector-model "${FACE_DETECTOR_MODEL}" \
          --face-landmarker-model "${FACE_LANDMARKER_MODEL}" \
          --face-detector-size 640x640 \
+         --face-detector-score 0.45 \
+         --face-landmarker-score 0.4 \
+         --face-selector-mode one \
+         --face-selector-order large-small \
          --face-mask-types box occlusion \
+         --face-mask-blur 0.4 \
          --face-swapper-model "${FACE_SWAPPER_MODEL}" \
+         --video-memory-strategy tolerant \
          --execution-providers cpu \
     && rm -rf /tmp/dummy.jpg /tmp/dummy_out.jpg /tmp/ff_init_jobs \
     && chown -R 10001:10001 /app/facefusion/.assets

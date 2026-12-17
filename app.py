@@ -43,7 +43,7 @@ INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "")
 DEBUG_ERRORS = os.getenv("DEBUG_ERRORS", "0") == "1"
 
 # 模型配置（需与 Dockerfile 预下载模型一致）
-FACE_DETECTOR_MODEL = os.getenv("FACE_DETECTOR_MODEL", "yoloface")
+FACE_DETECTOR_MODEL = os.getenv("FACE_DETECTOR_MODEL", "yolo_face")
 FACE_LANDMARKER_MODEL = os.getenv("FACE_LANDMARKER_MODEL", "hrffa")
 FACE_SWAPPER_MODEL = os.getenv("FACE_SWAPPER_MODEL", "alphaface_256")
 
