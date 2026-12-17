@@ -47,6 +47,8 @@ jobs:
           file: ./Dockerfile
           platforms: linux/amd64
           push: true
+          provenance: false
+          sbom: false
           tags: ${{ secrets.ACR_IMAGE_REPO }}:${{ inputs.image_tag }}
           build-args: |
             FF_VERSION=3.9.2
