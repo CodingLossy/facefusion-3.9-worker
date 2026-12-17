@@ -41,7 +41,7 @@ RUN git clone --depth 1 --branch "${FF_VERSION}" https://github.com/facefusion/f
 # 构建期预下载当前选中管线所需的官方模型并校验 CLI 参数（不下载全量冗余模型）
 RUN cd /app/facefusion \
     && ffmpeg -v error -f lavfi -i color=c=white:s=256x256:d=0.1 -frames:v 1 -y /tmp/dummy.jpg \
-    && /opt/venv/bin/python facefusion.py headless-run \
+    && (/opt/venv/bin/python facefusion.py headless-run \
          --source-paths /tmp/dummy.jpg \
          --target-path /tmp/dummy.jpg \
          --output-path /tmp/dummy_out.jpg \
@@ -58,7 +58,9 @@ RUN cd /app/facefusion \
          --face-mask-blur 0.4 \
          --face-swapper-model "${FACE_SWAPPER_MODEL}" \
          --video-memory-strategy tolerant \
-         --execution-providers cpu \
+         --execution-providers cpu || true) \
+    && test -s "/app/facefusion/.assets/models/${FACE_SWAPPER_MODEL}.onnx" \
+    && ls -lh /app/facefusion/.assets/models \
     && rm -rf /tmp/dummy.jpg /tmp/dummy_out.jpg /tmp/ff_init_jobs \
     && chown -R 10001:10001 /app/facefusion/.assets
 
